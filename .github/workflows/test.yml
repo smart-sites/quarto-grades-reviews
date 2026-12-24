@@ -27,8 +27,13 @@ jobs:
           set -eux
           quarto render example.qmd --to gfm
           ! grep -F 'grades-widget' example.md
-      - name: A widget without an id or key fails the render
+      - name: A widget without an id or key shows a clear message
         run: |
           set -eux
-          printf -- '---\ntitle: bad\nformat: html\n---\n\n{{< grades-reviews >}}\n' > bad.qmd
-          ! quarto render bad.qmd --to html
+          printf -- '---\ntitle: bad\nformat: html\n---\n\n{{< grades-reviews >}}\n\n{{< grades-reviews type=Grid! key=gk_pub_x >}}\n' > bad.qmd
+          quarto render bad.qmd --to html 2> bad.log || true
+          cat bad.log
+          grep -F '<strong>Grades.com reviews: give a widget id' bad.html
+          grep -F 'is not a widget type' bad.html
+          grep -F 'Grades.com reviews: give a widget id' bad.log
+          ! grep -F 'data-grades-widget' bad.html

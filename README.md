@@ -70,8 +70,8 @@ Rated {{< grades-reviews type=pill key=gk_pub_... >}} by our customers.
 | `type=` | The layout, such as `carousel`, `grid`, `list`, `badge` or `pill`. Defaults to `saved` with a widget id and `carousel` with a key. |
 | anything else | Becomes a `data-` setting of the widget, such as `theme=dark`. |
 
-A shortcode with neither a widget id nor a key stops the render with a clear error instead of leaving an empty
-space.
+A shortcode with neither a widget id nor a key shows a clear message in the page and in the render log instead of
+leaving an empty space.
 
 ## Example
 

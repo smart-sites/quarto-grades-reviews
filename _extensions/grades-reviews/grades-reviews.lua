@@ -29,7 +29,22 @@ local function fail(message)
   error("Grades.com reviews: " .. message, 0)
 end
 
+local build
+
+-- A mistake in the shortcode shows a clear message in the page and in the render log, where the widget would be.
 local function grades_reviews(args, kwargs)
+  local ok, result = pcall(build, args, kwargs)
+
+  if ok then
+    return result
+  end
+
+  quarto.log.error(result)
+
+  return pandoc.Strong({ pandoc.Str(tostring(result)) })
+end
+
+build = function(args, kwargs)
   if not quarto.doc.is_format("html:js") then
     return pandoc.Null()
   end
