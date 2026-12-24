@@ -41,7 +41,7 @@ local function grades_reviews(args, kwargs)
 
   quarto.log.error(result)
 
-  return pandoc.Strong({ pandoc.Str(tostring(result)) })
+  return pandoc.RawBlock("html", '<p class="grades-widget-error"><strong>' .. escape(tostring(result)) .. "</strong></p>")
 end
 
 build = function(args, kwargs)

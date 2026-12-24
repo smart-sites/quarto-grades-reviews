@@ -33,6 +33,7 @@ jobs:
           printf -- '---\ntitle: bad\nformat: html\n---\n\n{{< grades-reviews >}}\n\n{{< grades-reviews type=Grid! key=gk_pub_x >}}\n' > bad.qmd
           quarto render bad.qmd --to html 2> bad.log || true
           cat bad.log
+          grep -n 'Grades.com reviews' bad.html || true
           grep -F '<strong>Grades.com reviews: give a widget id' bad.html
           grep -F 'is not a widget type' bad.html
           grep -F 'Grades.com reviews: give a widget id' bad.log
