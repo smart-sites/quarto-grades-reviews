@@ -25,23 +25,21 @@ local function is_ref(value)
   return #value >= 1 and #value <= 120 and value:match("^[%w_%-]+$") ~= nil
 end
 
-local function fail(message)
-  error("Grades.com reviews: " .. message, 0)
-end
-
 local build
 
 -- A mistake in the shortcode shows a clear message in the page and in the render log, where the widget would be.
+-- (Quarto replaces Lua's error() with a function that only logs, so build returns the message instead of raising.)
 local function grades_reviews(args, kwargs)
-  local ok, result = pcall(build, args, kwargs)
+  local result, problem = build(args, kwargs)
 
-  if ok then
+  if not problem then
     return result
   end
 
-  quarto.log.error(result)
+  problem = "Grades.com reviews: " .. problem
+  if quarto.log and quarto.log.error then quarto.log.error(problem) else io.stderr:write(problem .. "\n") end
 
-  return pandoc.RawBlock("html", '<p class="grades-widget-error"><strong>' .. escape(tostring(result)) .. "</strong></p>")
+  return pandoc.RawBlock("html", '<p class="grades-widget-error"><strong>' .. escape(problem) .. "</strong></p>")
 end
 
 build = function(args, kwargs)
@@ -83,19 +81,19 @@ build = function(args, kwargs)
   end
 
   if not widget and not key then
-    fail('give a widget id ({{< grades-reviews WIDGET_ID >}}) or a publishable key (key=gk_pub_...).')
+    return nil, ('give a widget id ({{< grades-reviews WIDGET_ID >}}) or a publishable key (key=gk_pub_...).')
   end
 
   layout = layout or (widget and "saved" or "carousel")
 
   if not layout:match("^%l+$") or #layout > 30 then
-    fail('"' .. layout .. '" is not a widget type such as "carousel".')
+    return nil, ('"' .. layout .. '" is not a widget type such as "carousel".')
   end
   if widget and not is_ref(widget) then
-    fail('the widget "' .. widget .. '" has characters a widget id never has.')
+    return nil, ('the widget "' .. widget .. '" has characters a widget id never has.')
   end
   if key and not is_ref(key) then
-    fail('the key "' .. key .. '" has characters a key never has.')
+    return nil, ('the key "' .. key .. '" has characters a key never has.')
   end
 
   -- Settings in alphabetical order, so the output does not change between renders.
